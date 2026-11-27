@@ -80,6 +80,8 @@ python3 scripts/test_all.py
 
 安装：`docs/INSTALL.md`；管理操作：`docs/ADMIN.md`；DNS：`docs/DNS.md`；备份与运维：`docs/OPERATIONS.md`；安全边界：`docs/THREAT-MODEL.md`；验收差距：`docs/ACCEPTANCE.md`；接口：`docs/API.md`；依赖与锁定：`docs/DEPENDENCIES.md`；实现决策：`docs/DECISIONS.md`。
 
+博客用的[自建邮件服务器教程](docs/MAIL-SERVER-SETUP-BLOG.md)介绍 Postfix、Dovecot、OpenDKIM 与 Roundcube 的组件式搭建流程；它不是本管理后台的自动安装脚本，也不包含生产凭据。
+
 本版不得跳过这些发布门槛：全量构建和迁移测试、真实邮件机克隆验收、DNS provider 合约测试、真实 SMTP/TLS 收发验收、完整灾备演练、安全与依赖审计。生产环境不能使用实验室模式、共享密钥、公开 HTTP、未知路径适配或未校验的恢复操作。
 
 源码采用 MIT License。原始用户规格保留在 `docs/specs/` 供追溯。所有测试地址为虚构/保留用途，真实密钥只在目标机器或临时测试目录生成。
