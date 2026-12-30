@@ -13,6 +13,9 @@ def test_bootstrap_generates_independent_secrets_without_connections(tmp_path):
     assert len(base64.b64decode((tmp_path/'secrets/master-key').read_text()))==32
     assert (tmp_path/'secrets/database-password').read_text()!=(tmp_path/'secrets/migration-password').read_text()
     assert not (tmp_path/'secrets/smtp-password').read_text().strip()
+    assert not (tmp_path/'secrets/mailvault-password').read_text().strip()
+    assert 'MAILVAULT_HOST=\n' in (tmp_path/'.env').read_text()
+    assert 'MAILVAULT_USER=\n' in (tmp_path/'.env').read_text()
 
 def test_bootstrap_refuses_overwrite(tmp_path):
     bootstrap.initialize(tmp_path,True)

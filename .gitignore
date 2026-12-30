@@ -23,3 +23,19 @@ coverage/
 # Per-run validation output; retain only the human-readable deployment report
 validation/*
 !validation/REPORT.md
+
+# Deployment files, mailbox exports and operator backups
+*.before-*
+*.bak
+*.dump
+*.ini
+*.zip
+*.rar
+*.tar*
+*.7z
+*.eml
+*.mbox
+*.pfx
+accounts.json
+Maildir/
+管理后台说明.md

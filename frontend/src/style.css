@@ -30,3 +30,24 @@
 .sidebar-build small{display:block;color:#728c97;font-size:9px;margin-top:3px}
 .auth-mail-link{display:block;margin:19px 0 0;text-align:center;color:#347d70;font-size:12px;text-decoration:none}
 .auth-mail-link:hover{text-decoration:underline}
+
+/* Mail operations */
+:root{--nav:#14293d;--ink:#162f47;--accent:#087870;--muted:#566f83;background:#f3f6f9}
+.topbar{height:62px}.content{padding-top:24px}.page-heading{margin-bottom:17px}.page-heading h1{font-weight:650;font-size:25px;margin:0;line-height:1.45}
+.sidebar nav .nav-group__toggle,.sidebar nav .nav-item{font-size:13px;min-height:39px}
+.sidebar nav .nav-group__toggle{color:#b5cad6}.sidebar nav .nav-item{color:#d1e1eb}
+.sidebar nav .nav-item.selected{background:#194c53;color:#ddfff8}
+.sidebar nav .nav-group__items{margin-left:17px}.sidebar nav .nav-group__toggle>.nav-group__label{font-size:13px}
+.sidebar .brand{padding-bottom:24px}.sidebar-footer{padding:12px 2px 0}.mail-user-link{font-size:13px}
+.user-name,.breadcrumb,.user-controls .quiet{font-size:13px}
+.auth-brand{background:#132f43 radial-gradient(ellipse at 40% 110%,#21645e99,transparent 72%)}
+.auth-brand h1{font-weight:650}.auth-brand p{color:#c2dce4;font-size:15px}
+.auth-form .eyebrow{margin-top:0}.auth-form>p,.auth-mail-link{font-size:14px}.auth-mail-link{font-weight:550}
+@media(max-width:760px){.page-heading{flex-direction:row;align-items:center;gap:8px}.page-heading h1{font-size:21px}.content{padding:16px 12px 0}.page-actions small{display:none}.page-actions button{padding:7px 10px}.topbar{height:56px;gap:6px;padding:0 12px}.user-controls{gap:5px}.user-controls .quiet{font-size:12px}.auth-form{padding:38px 24px}}
+
+@media(max-width:850px){.sidebar:not(.expanded){visibility:hidden;transition:none}.sidebar.expanded{top:62px}.sidebar.expanded .brand{padding-bottom:13px}.sidebar.expanded nav{overscroll-behavior:contain}}
+@media(max-width:760px){.sidebar.expanded{top:56px}.breadcrumb{font-size:0}.breadcrumb span{font-size:0;margin:0}.user-controls{margin-left:auto}.topbar .mobile-toggle{padding:5px 10px}.user-controls>.quiet{font-size:13px}.page-actions{flex-direction:row}}
+
+.side-shade{display:none}
+@media(max-width:850px){.side-shade{display:block;position:fixed;inset:62px 0 0;background:rgba(8,30,46,.28);z-index:16;border:0;border-radius:0}.side-shade:hover{background:rgba(8,30,46,.28)}}
+@media(max-width:760px){.side-shade{top:56px}}

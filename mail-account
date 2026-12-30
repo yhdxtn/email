@@ -1,0 +1,104 @@
+#!/usr/bin/python3
+import os,sys,re,json,pathlib,subprocess,getpass,fcntl,time
+if os.geteuid()!=0:sys.exit('仅 root 可运行')
+lock=open('/run/astrogate-mail-admin.lock','w');fcntl.flock(lock,fcntl.LOCK_EX)
+base=pathlib.Path('/etc/astrogate-mail');base.mkdir(mode=0o700,exist_ok=True)
+db=base/'accounts.json'
+if not db.exists():
+ users={}
+ for line in pathlib.Path('/etc/dovecot/users').read_text().splitlines():
+  parts=line.split(':');users[parts[0]]={'line':line,'active':True}
+ aliases={}
+ for line in pathlib.Path('/etc/postfix/virtual').read_text().splitlines():
+  a,b=line.split();aliases[a]=b
+ state={'users':users,'aliases':aliases}
+else:state=json.loads(db.read_text())
+args=sys.argv[1:];cmd=args[0] if args else 'help'
+def address(value):
+ if not re.fullmatch(r'[a-z0-9][a-z0-9._-]{0,63}@astrogate\.sbs',value):sys.exit('请使用合法的完整 astrogate.sbs 邮箱地址')
+ return value
+def password_hash():
+ p=getpass.getpass('新密码（至少16字符）：')
+ if len(p)<16 or '\n' in p:sys.exit('密码过短或格式错误')
+ if p!=getpass.getpass('再次输入：'):sys.exit('密码不一致')
+ return subprocess.check_output(['doveadm','pw','-s','SHA512-CRYPT'],input=(p+'\n'+p+'\n').encode(),stderr=subprocess.DEVNULL).decode().strip()
+if cmd=='list':
+ for a,u in state['users'].items():print(a,'启用' if u['active'] else '停用','1 GiB')
+ for a,b in state['aliases'].items():print(a,'->',b)
+ sys.exit()
+elif cmd == 'add-hash':
+ if len(args)!=2:sys.exit('Invalid arguments')
+ a=address(args[1])
+ if a in state['users'] or a in state['aliases']:sys.exit('Address already exists')
+ hashed=sys.stdin.readline(256).rstrip('\n')
+ if not re.fullmatch(r'\{SHA512-CRYPT\}\$6\$rounds=100000\$[A-Za-z0-9./]{1,16}\$[A-Za-z0-9./]{86}',hashed):sys.exit('Invalid hash')
+ import pwd
+ v=pwd.getpwnam('vmail');name=a.split('@')[0]
+ state['users'][a]={'active':True,'line':f'{a}:{hashed}:{v.pw_uid}:{v.pw_gid}::/var/vmail/astrogate.sbs/{name}::userdb_quota_rule=*:storage=1G'}
+elif cmd in ['add','passwd','disable','enable']:
+ if len(args)!=2:sys.exit('用法：mail-account '+cmd+' 完整邮箱地址')
+ a=address(args[1])
+ if cmd=='add':
+  if a in state['users'] or a in state['aliases']:sys.exit('地址已存在')
+  import pwd
+  v=pwd.getpwnam('vmail');name=a.split('@')[0]
+  state['users'][a]={'active':True,'line':f'{a}:{password_hash()}:{v.pw_uid}:{v.pw_gid}::/var/vmail/astrogate.sbs/{name}::userdb_quota_rule=*:storage=1G'}
+ else:
+  if a not in state['users']:sys.exit('账户不存在')
+  if cmd=='passwd':
+   parts=state['users'][a]['line'].split(':');parts[1]=password_hash();state['users'][a]['line']=':'.join(parts)
+  else:state['users'][a]['active']=cmd=='enable'
+elif cmd=='alias-add':
+ if len(args)!=3:sys.exit('用法：mail-account alias-add 别名地址 目标邮箱')
+ a,b=map(address,args[1:])
+ if a in state['users']:sys.exit('别名与账户冲突')
+ if b not in state['users'] or not state['users'][b]['active']:sys.exit('目标账户未启用')
+ state['aliases'][a]=b
+elif cmd=='alias-del':
+ if len(args)!=2:sys.exit('用法：mail-account alias-del 别名地址')
+ state['aliases'].pop(address(args[1]),None)
+else:
+ print('mail-account list | add 地址 | passwd 地址 | disable 地址 | enable 地址 | alias-add 别名 目标 | alias-del 别名')
+ sys.exit()
+# Snapshot the account state and all generated maps before a create operation.
+rollback_paths=[db,pathlib.Path('/etc/dovecot/users')]+[pathlib.Path('/etc/postfix/'+n+suffix) for n in ['vmailbox','virtual','sender_login'] for suffix in ['', '.db']]
+snapshot={}
+if cmd=='add-hash':
+ for path in rollback_paths:
+  if path.exists():
+   st=path.stat();snapshot[path]=(path.read_bytes(),st.st_mode & 0o777,st.st_uid,st.st_gid)
+  else:snapshot[path]=None
+try:
+ os.umask(0o077)
+ if db.exists():
+  history=base/'history';history.mkdir(mode=0o700,exist_ok=True)
+  import shutil
+  shutil.copy2(db,history/(str(time.time_ns())+'.json'))
+ def atomic(path,data,mode=0o600):
+  p=pathlib.Path(path);tmp=p.with_name(p.name+'.new');tmp.write_text(data);os.chmod(tmp,mode);os.replace(tmp,p)
+ atomic(db,json.dumps(state,ensure_ascii=False,indent=2))
+ active={a:u for a,u in state['users'].items() if u['active']}
+ atomic('/etc/dovecot/users',''.join(u['line']+'\n' for u in active.values()),0o640)
+ import grp
+ os.chown('/etc/dovecot/users',0,grp.getgrnam('dovecot').gr_gid)
+ atomic('/etc/postfix/vmailbox',''.join(f'{a} astrogate.sbs/{a.split("@")[0]}/\n' for a in active))
+ aliases={a:b for a,b in state['aliases'].items() if b in active}
+ atomic('/etc/postfix/virtual',''.join(f'{a} {b}\n' for a,b in aliases.items()))
+ atomic('/etc/postfix/sender_login',''.join(f'{a} {a}\n' for a in active)+''.join(f'{a} {b}\n' for a,b in aliases.items()))
+ for table in ['vmailbox','virtual','sender_login']:subprocess.run(['postmap','/etc/postfix/'+table],check=True)
+ subprocess.run(['systemctl','reload','postfix','dovecot'],check=True)
+ if cmd=='disable':subprocess.run(['doveadm','kick',a],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ print('已更新；邮件数据保留。')
+except BaseException:
+ if cmd=='add-hash':
+  for path,old in snapshot.items():
+   if old is None:
+    path.unlink(missing_ok=True)
+    continue
+   content,mode,uid,gid=old
+   tmp=path.with_name(path.name+'.rollback')
+   with open(tmp,'wb') as f:
+    f.write(content);f.flush();os.fsync(f.fileno())
+   os.chmod(tmp,mode);os.chown(tmp,uid,gid);os.replace(tmp,path)
+  subprocess.run(['systemctl','reload','postfix','dovecot'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=False)
+ raise

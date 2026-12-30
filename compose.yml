@@ -38,6 +38,11 @@ services:
       LOCAL_DEV: ${LOCAL_DEV:-false}
       APP_ORIGIN: ${APP_ORIGIN:-https://admin.example.test}
       ADMIN_TRUSTED_PROXY_CIDRS: ${ADMIN_TRUSTED_PROXY_CIDRS:-}
+      MAILVAULT_HOST: ${MAILVAULT_HOST:-}
+      MAILVAULT_PORT: ${MAILVAULT_PORT:-3306}
+      MAILVAULT_DATABASE: ${MAILVAULT_DATABASE:-mailvault}
+      MAILVAULT_USER: ${MAILVAULT_USER:-}
+      MAILVAULT_PASSWORD_FILE: /run/secrets/mailvault-password
       APP_MASTER_KEY_FILE: /run/secrets/master-key
       APP_SETUP_TOKEN_FILE: /run/secrets/setup-token
       DATABASE_URL: jdbc:postgresql://postgres:5432/astrogate
@@ -55,7 +60,7 @@ services:
       AGENT_CLIENT_KEYSTORE: /run/agent-pki/client.p12
       AGENT_TRUSTSTORE: /run/agent-pki/trust.p12
       AGENT_KEYSTORE_PASSWORD_FILE: /run/secrets/agent-keystore-password
-    secrets: [database-password, migration-password, master-key, setup-token, smtp-password, agent-signing-key, agent-keystore-password]
+    secrets: [database-password, migration-password, master-key, setup-token, smtp-password, agent-signing-key, agent-keystore-password, mailvault-password]
     volumes:
       - ./secrets/agent-client:/run/agent-pki:ro
     networks: [control, egress]
@@ -93,6 +98,8 @@ networks:
 volumes:
   control-db: {}
 secrets:
+  mailvault-password:
+    file: ./secrets/mailvault-password
   postgres-password:
     file: ./secrets/postgres-password
   database-password:

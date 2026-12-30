@@ -3,6 +3,7 @@
 .env.*
 secrets
 .local
+.venv
 validation
 **/node_modules
 **/target
@@ -14,3 +15,17 @@ validation
 **/*.p12
 **/*.sqlite
 **/*.agbackup
+**/*.before-*
+**/*.bak
+**/*.dump
+**/*.ini
+**/*.zip
+**/*.rar
+**/*.tar*
+**/*.7z
+**/*.eml
+**/*.mbox
+**/*.pfx
+**/accounts.json
+**/Maildir
+管理后台说明.md

@@ -19,7 +19,9 @@ export function refreshCsrf():Promise<void>{
 /** No credentials/tokens in localStorage; cookies are HttpOnly, issued by the server. */
 export async function api<T=Record<string,unknown>>(path:string,method='GET',body?:unknown,key?:string):Promise<T>{
   if(!path.startsWith('/')||path.startsWith('//'))throw new Error('Only same-origin API paths are allowed');
-  if(method!=='GET'&&!csrfToken)await refreshCsrf();
+  // Read-only requests may refresh or clear the server-side CSRF cookie.
+  // Fetch a matching token immediately before every state-changing request.
+  if(method!=='GET')await refreshCsrf();
   const headers:Record<string,string>={Accept:'application/json'};
   if(body!==undefined)headers['Content-Type']='application/json';
   if(method!=='GET')headers['X-XSRF-TOKEN']=csrfToken;

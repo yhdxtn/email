@@ -29,7 +29,6 @@ public class MailService {
     }
     @Transactional
     public Map<String,Object> createMailbox(UUID domainId,String address,String password,long quota,String key){
-        auth.requireFresh();
         Checks.email(address);Checks.quota(quota);var domain=s.one("SELECT id,name,node_id FROM mail_domain WHERE id=?",domainId);
         if(!address.endsWith("@"+domain.get("name")))throw fail(400,"DOMAIN_MISMATCH","邮箱地址不属于选定域名");
         if(domain.get("node_id")==null)throw fail(409,"NODE_REQUIRED","请先关联邮件节点");UUID node=(UUID)domain.get("node_id");writableNode(node);

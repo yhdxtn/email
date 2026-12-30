@@ -1,0 +1,171 @@
+.mailbox-desk {
+  --navy:#172f48;
+  --subtle:#586e81;
+  --teal:#06746e;
+  --rule:#e4ebf0;
+  color:var(--navy);
+  container:mailboxes / inline-size;
+}
+.panel {margin-bottom:18px;border-color:#dde6ed;box-shadow:0 2px 4px #18344d03}
+header,.quick-add,.views,.search-controls,.selection,.pagination,.pagination div,
+.add-btn,.bulk-trigger,.batch-count {display:flex;align-items:center;gap:10px}
+header,.batch-count {justify-content:space-between}
+svg {width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+input,select,textarea {min-width:0;font-size:14px;font-weight:400;line-height:1.45;padding:9px 11px;border-color:#cfdae3;color:var(--navy)}
+input:focus,select:focus,textarea:focus {border-color:var(--teal)}
+input::placeholder,textarea::placeholder {color:#738596}
+label {min-width:0;gap:6px;font-size:13px;color:#395066}
+select {width:auto}
+.quiet {font-size:13px;color:var(--teal)}
+.quiet:hover:not(:disabled) {background:#e6f5f2;color:#045c56}
+.quiet.remove {color:#b34246}
+.quiet.remove:hover:not(:disabled) {background:#fff2ef;color:#9a292d}
+.new-mailbox {padding:16px 21px 20px}
+.new-mailbox h2 {margin:0;font-size:16px}
+.bulk-trigger {gap:6px;margin-right:-8px}
+.quick-add {display:grid;grid-template-columns:minmax(240px,1.5fr) minmax(155px,1fr) 128px 100px;align-items:end;margin-top:10px;gap:14px}
+.with-unit {display:flex;align-items:center;position:relative;background:#fff;border-radius:7px;border:1px solid #cfdae3}
+.with-unit:focus-within {border-color:var(--teal);box-shadow:0 0 0 3px #087f7b1a}
+.with-unit input {border:0;outline:none;min-height:38px}
+.with-unit span {font-size:13px;font-weight:500;white-space:nowrap;padding-right:12px;color:var(--subtle)}
+.add-btn {height:42px;justify-content:center;background:var(--teal);gap:5px}
+.tag-info {margin:10px 0 0;font-size:12px;color:#92611a}
+.notice {overflow-wrap:anywhere;font-size:13px}
+.directory {scroll-margin-top:10px;overflow:visible}
+.list-controls {padding:0 21px;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
+.views {gap:22px}
+.views button {position:relative;padding:19px 0;background:none;border:0;color:var(--subtle);border-radius:0;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.views button:hover:not(:disabled),.views button[aria-pressed=true] {color:var(--teal);background:none}
+.views button[aria-pressed=true]::after {position:absolute;content:"";bottom:-1px;left:0;right:0;height:3px;border-radius:3px;background:var(--teal)}
+.views button span {font-size:12px;font-weight:600;background:#eff3f6;color:var(--subtle);padding:1px 7px;border-radius:12px}
+.views button[aria-pressed=true] span {background:#e1f5f1;color:var(--teal)}
+.search {position:relative;flex:1;min-width:0}
+.search svg {position:absolute;left:11px;top:10px;color:#718498}
+.search-controls input,.search-controls select,.pagination input,.pagination select,.pagination button {font-size:13px;min-height:36px;padding:7px 10px}
+.search input {padding-left:35px}
+.search-controls {min-width:0;width:min(100%,490px)}
+.search-controls select {max-width:130px}
+.selection {background:#ebf8f6;padding:8px 16px 8px 21px;gap:4px;flex-wrap:wrap;font-size:13px;border-bottom:1px solid #d8eee9}
+.selection strong {margin-right:12px}
+.clear {margin-left:auto}
+th,td {padding:10px 12px;font-size:13px;color:var(--subtle);border-color:#edf1f5}
+th {font-size:12px;font-weight:600;background:#f7f9fb}
+.check {width:40px;text-align:center;padding-left:21px;padding-right:4px}
+input[type=checkbox] {margin:0;padding:0;vertical-align:middle;width:16px;height:16px;min-height:16px}
+td.address {font-size:14px;color:var(--navy);font-weight:500;overflow-wrap:anywhere}
+.readonly .address {padding-left:21px}
+.size {font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover {background:#f8fbfc}
+.chosen,.chosen:hover {background:#f1fbf8}
+.state {display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;white-space:nowrap;border-radius:6px;padding:3px 8px;color:#526579;background:#eff3f6}
+.state::before {content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.state.active {color:#08715e;background:#e6f7f0}
+.state.deleted {color:#a44444;background:#fff1ef}
+.actions {white-space:nowrap;text-align:right;width:1%;padding-right:14px}
+th.actions {padding-right:23px}
+.live {table-layout:fixed}
+.live th.address {width:34%}
+.live th.state-title {width:92px}
+.live th.quota-title {width:94px}
+.live th.actions {width:152px}
+.identity,.group,.mail-preview small,.mailbox-actions summary {display:flex;align-items:center;gap:7px}
+.identity-text {min-width:0}
+.identity-text>small {display:block;color:var(--subtle)}
+.quiet.star {padding:4px;display:flex;align-self:flex-start;margin-top:1px}
+.star svg {color:#8395a6;width:16px;height:16px}
+.star[aria-pressed=true] svg {color:#be851c;fill:#faca54}
+.address-link,.mail-preview,.quiet.group {font-weight:500;padding:0;border:0;text-align:left;max-width:100%}
+.quiet.address-link {font-size:14px;color:var(--navy);white-space:normal;overflow-wrap:anywhere}
+.address-link:hover:not(:disabled),.mail-preview:hover:not(:disabled) {color:var(--teal);background:none;text-decoration:underline}
+.quiet.group {font-size:12px;color:var(--subtle);gap:4px;margin-top:1px}
+.group svg,.mailbox-actions summary svg {width:14px;height:14px}
+.latest {font-size:12px;color:#63768a}
+.quiet.mail-preview {display:block;width:100%;color:#3a5166}
+.group span,.mail-preview span {display:block;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.mail-preview.unread>span {color:var(--navy);font-weight:650}
+.mail-preview.unread>span::before {content:"";display:inline-block;width:6px;height:6px;background:var(--teal);border-radius:50%;margin:0 6px 2px 0}
+.mail-preview small {justify-content:space-between;margin-top:2px;color:var(--subtle);font-size:12px;font-weight:400}
+.mailbox-actions {display:inline-block;position:relative;vertical-align:middle}
+.mailbox-actions summary {cursor:pointer;list-style:none;gap:2px;padding:5px 6px;border-radius:5px;font-weight:500}
+.mailbox-actions summary::-webkit-details-marker {display:none}
+.mailbox-actions summary:focus-visible {outline:2px solid #58bcb6}
+.mailbox-actions summary:hover,.mailbox-actions[open] summary {background:#edf4f7;color:var(--navy)}
+.mailbox-actions div {position:absolute;z-index:3;top:calc(100% + 3px);right:0;display:grid;min-width:118px;padding:5px;background:white;border:1px solid var(--rule);border-radius:9px;box-shadow:0 8px 25px #15315022}
+.mailbox-actions .quiet {text-align:left;padding:7px 12px}
+tr:nth-child(n+3):nth-last-child(-n+2) .mailbox-actions div {top:auto;bottom:calc(100% + 3px)}
+.pagination {border-top:1px solid var(--rule);font-size:13px;color:var(--subtle);padding:12px 20px;flex-wrap:wrap}
+.pagination div {margin-left:auto}
+.pagination input {width:59px;text-align:center;appearance:textfield}
+.pagination input::-webkit-inner-spin-button,.pagination input::-webkit-outer-spin-button {-webkit-appearance:none}
+.mailbox-dialog {max-width:480px;padding:24px;color:var(--navy)}
+.mailbox-dialog h2 {font-size:19px}
+.mailbox-dialog p {font-size:13px;line-height:1.7}
+.mailbox-dialog label {margin-top:12px}
+.mailbox-dialog ul {padding:10px 14px;max-height:155px;overflow:auto;list-style:none;background:#f5f8fb;border-radius:7px;overflow-wrap:anywhere;font-size:13px;line-height:1.9;margin:8px 0 12px}
+.mailbox-dialog .batch-count {color:var(--subtle);font-size:12px;margin-top:8px}
+.batch-count label {margin-top:0}
+.concealed {-webkit-text-security:disc}
+.destructive {background:#b64145}
+.destructive:hover:not(:disabled) {background:#9e3239}
+
+@container mailboxes (max-width:900px) {
+  .search-controls {width:min(100%,420px)}
+  .search-controls select {max-width:102px}
+  .views {gap:13px}
+  .live th.address {width:33%}
+  .live th.state-title {width:80px}
+  .live th.quota-title {width:83px}
+  .live th.actions {width:135px}
+  .actions .quiet {padding-inline:5px}
+  th,td {padding-inline:7px}
+}
+@container mailboxes (max-width:790px) {
+  .quick-add {grid-template-columns:minmax(225px,1fr) minmax(130px,1fr) 104px 84px;gap:9px}
+  .list-controls,.new-mailbox {padding-inline:15px}
+  .search-controls {width:min(100%,360px);gap:6px}
+  .check {padding-left:14px;width:32px}
+  .actions {padding-right:8px}
+}
+@container mailboxes (max-width:700px) {
+  .quick-add {grid-template-columns:1fr 1fr;gap:12px}
+  .quick-add label:nth-child(-n+2) {grid-column:1/-1}
+  .list-controls {display:block;padding-bottom:13px}
+  .views button {padding:14px 0 11px}
+  .search-controls {width:100%;margin-top:13px}
+  .selection {padding:7px 10px}
+  .selection strong {margin-right:0}
+  table,tbody,thead {display:block}
+  tr {display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;grid-auto-flow:row;row-gap:5px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+  .readonly tr {grid-template-columns:minmax(0,1fr) auto}
+  th,td,.check,.actions,.readonly .address {display:block;padding:0;border:0;width:auto}
+  thead tr {padding-block:9px;background:#f7f9fb}
+  th.quota-title,th.actions,th.mail-title {display:none}
+  .live th.address,.live th.state-title {width:auto}
+  td.address {font-size:13px}
+  tbody tr:last-child {border:0}
+  .latest {grid-area:2 / 2 / 3 / -1;min-width:0}
+  .size {grid-column:2/-1;font-size:12px;align-self:center}
+  .live .size {grid-area:3 / 2 / 4 / -1;justify-self:start}
+  .live td.actions {grid-area:3 / 2 / 4 / -1;justify-self:end;align-items:center}
+  .quiet.address-link {font-size:13px}
+  .identity {gap:4px}
+  .views {gap:10px;justify-content:space-between;flex-wrap:wrap}
+  .views button {font-size:13px;gap:4px}
+  .views button span {padding-inline:5px;font-size:11px}
+  .readonly .size {grid-column:1/-1}
+  .size::before {content:"配额 ";}
+  td.actions {grid-column:1/-1;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+  .actions .quiet {padding:6px 7px}
+  .pagination {justify-content:space-between;padding:12px 14px;font-size:12px}
+  .pagination div {margin:auto;gap:8px}
+  .pagination input {width:48px}
+}
+@container mailboxes (max-width:460px) {
+  .search-controls {display:grid;grid-template-columns:1fr 1fr}
+  .search {grid-column:1/-1}
+  .search-controls select {max-width:100%;width:100%}
+}
+@container mailboxes (max-width:330px) {
+  .live .size,.live td.actions {grid-area:auto / 2 / auto / -1}
+  .views button span {display:none}
+}

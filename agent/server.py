@@ -19,7 +19,7 @@ from .backup import BackupStore, no_symlinks
 from .diagnostics import run as diagnostics
 from .errors import AgentError
 from .node import Node, ADAPTER
-from .schema import validate, MUTATING
+from .schema import validate, MUTATING, MAIL_READS
 
 MAX_REQUEST = 64 * 1024
 
@@ -52,6 +52,9 @@ def load_config(path: str, lab: bool = False) -> dict[str, Any]:
 
 
 class Agent:
+    # Only the dedicated Astrogate connector implements the console methods.
+    console_enabled = False
+
     def __init__(self, config: dict[str, Any], lab: bool = False):
         self.config, self.lab = config, lab
         self.node = Node(config, lab=lab)
@@ -98,7 +101,10 @@ class Agent:
                 body = json.loads(raw, object_pairs_hook=pairs)
             except (json.JSONDecodeError, UnicodeError) as exc:
                 raise AgentError("INVALID_JSON") from exc
-            job_id, method, params = validate(body, self.node.domains, set(self.config.get("forward_domains", [])))
+            job_id, method, params = validate(
+                body, self.node.domains, set(self.config.get("forward_domains", [])),
+                console=self.console_enabled,
+            )
             fingerprint = hashlib.sha256(json.dumps({"method": method, "params": params}, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
             old = self.node.db.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
             if old:
@@ -107,6 +113,13 @@ class Agent:
                 if old["state"] == "success":
                     return json.loads(old["result"])
                 raise AgentError("PREVIOUS_JOB_" + old["state"].upper(), 409)
+            # Live inventory and mailbox reads never enter the durable mutation ledger.
+            # The authenticated nonce was already consumed by _authorize.
+            if method == "console.list" or method in MAIL_READS:
+                result = self._dispatch(method, params)
+                if len(json.dumps(result, separators=(",", ":"))) > 1024 * 1024:
+                    raise AgentError("RESULT_TOO_LARGE", 503)
+                return result
             if self.node.db.execute("SELECT count(*) FROM jobs").fetchone()[0] >= int(self.config.get("max_ledger_jobs", 500000)):
                 raise AgentError("LEDGER_CAPACITY_REACHED", 507)
             with self.node.atomic():

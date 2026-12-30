@@ -24,6 +24,7 @@ def initialize(root: Path,dev:bool=False,origin:str='https://admin.example.test'
     values={name:secrets.token_urlsafe(36) for name in ['postgres-password','database-password','migration-password','setup-token','agent-keystore-password']}
     values.update({name:base64.b64encode(os.urandom(32)).decode() for name in ['master-key','agent-signing-key']})
     values['smtp-password']=''
+    values['mailvault-password']=''
     for name,value in values.items():
         path=directory/name
         fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
@@ -35,6 +36,7 @@ def initialize(root: Path,dev:bool=False,origin:str='https://admin.example.test'
     fd=os.open(root/'.env',os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
     with os.fdopen(fd,'w',encoding='utf-8') as stream:
         stream.write(f'LOCAL_DEV={str(dev).lower()}\nAPP_ORIGIN={target.rstrip("/")}\nCONTROL_UID={uid}\nCONTROL_GID={gid}\nSMTP_HOST=\nSMTP_USERNAME=\nSMTP_ALLOWED_FROM=\nTEST_RECIPIENTS=\nFORWARD_ALLOWED_DOMAINS=\nAGENT_URL=\nAGENT_INSTANCE_ID=\n')
+        stream.write('MAILVAULT_HOST=\nMAILVAULT_PORT=3306\nMAILVAULT_DATABASE=mailvault\nMAILVAULT_USER=\n')
     print('Created deployment files; no external changes made. Setup token: secrets/setup-token (contents not printed).')
     print('Agent, SMTP and DNS API integrations remain unconfigured. Production requires an HTTPS reverse proxy.')
 
